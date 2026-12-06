@@ -46,12 +46,10 @@
       "shortcutName": "Калькулятор игровых очков"
     },
     "publish": [
-      {
-        "provider": "github",
-        "owner": "1tluv",
-        "repo": "Kaif",
-        "releaseType": "release"
-      }
-    ]
+  {
+    "provider": "github",
+    "owner": "1tluv",
+    "repo": "Kaif",
+    "releaseType": "release"
   }
-}
+]
