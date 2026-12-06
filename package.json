@@ -21,10 +21,22 @@
     "appId": "ru.gamepoints.calculator",
     "productName": "Калькулятор игровых очков",
     "asar": true,
-    "directories": { "output": "dist" },
-    "files": ["index.html", "main.js", "preload.js", "package.json"],
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "index.html",
+      "main.js",
+      "preload.js",
+      "package.json"
+    ],
     "win": {
-      "target": [{ "target": "nsis", "arch": ["x64"] }]
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        }
+      ]
     },
     "nsis": {
       "oneClick": false,
@@ -33,11 +45,13 @@
       "createStartMenuShortcut": true,
       "shortcutName": "Калькулятор игровых очков"
     },
-    "publish": [{
-      "provider": "github",
-      "owner": "1tluv",
-      "repo": "Kaif",
-      "releaseType": "release"
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "1tluv",
+        "repo": "Kaif",
+        "releaseType": "release"
+      }
     ]
   }
 }
