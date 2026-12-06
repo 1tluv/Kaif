@@ -1,0 +1,43 @@
+{
+  "name": "game-points-calculator",
+  "version": "1.0.0",
+  "description": "Калькулятор игровых очков по дням",
+  "main": "main.js",
+  "author": "Game Points Calculator",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win nsis",
+    "release:win": "electron-builder --win nsis --publish always"
+  },
+  "dependencies": {
+    "electron-updater": "^6.6.2"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "ru.gamepoints.calculator",
+    "productName": "Калькулятор игровых очков",
+    "asar": true,
+    "directories": { "output": "dist" },
+    "files": ["index.html", "main.js", "preload.js", "package.json"],
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64"] }]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Калькулятор игровых очков"
+    },
+    "publish": [{
+      "provider": "github",
+      "owner": "YOUR_GITHUB_USERNAME",
+      "repo": "game-points-calculator",
+      "releaseType": "release"
+    ]
+  }
+}

@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Калькулятор игровых очков</title>
+<style>
+:root{color-scheme:dark;--bg:#15151b;--panel:#22222b;--panel2:#2b2b36;--text:#f4f0e5;--muted:#aaa6a0;--gold:#e8bd70;--green:#8ed2a2;--line:#393943}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#17171e,#101015);color:var(--text);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+.wrap{max-width:900px;margin:auto;padding:24px 16px 48px}.top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:20px}
+h1{font-size:clamp(24px,5vw,34px);line-height:1.15;margin:0 0 7px}.sub{color:var(--muted);margin:0;font-size:14px}
+.pill{border:1px solid #6d5938;color:var(--gold);padding:6px 10px;border-radius:99px;font-size:12px;white-space:nowrap}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:20px 0}
+.tab{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 8px;color:var(--muted);font-weight:700;cursor:pointer}
+.tab.active{background:#453725;border-color:#a17b43;color:#ffe0a2}
+.summary{background:linear-gradient(120deg,#30291f,#25232a);border:1px solid #6b5739;border-radius:16px;padding:18px;margin:14px 0 18px}
+.summary small{color:#c9b99d;display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.total{font-size:clamp(30px,7vw,42px);font-weight:800;color:#ffe0a2;line-height:1.2;margin:5px 0}
+.summary .meta{color:var(--muted);font-size:13px}
+.section{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0}
+h2{font-size:18px;margin:0 0 12px}.hint{font-size:12px;color:var(--muted);margin:-5px 0 12px}
+.field{display:grid;grid-template-columns:minmax(0,1fr) 116px;gap:12px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
+.field:first-of-type{border-top:0}.name{font-weight:600}.rate{font-size:12px;color:var(--muted);margin-top:2px}
+input{width:100%;background:#15151c;border:1px solid #4a4a56;border-radius:9px;color:var(--text);padding:10px;font:inherit;text-align:right}
+input:focus{outline:2px solid #b78e51;border-color:transparent}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+button.action{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:10px 14px;border-radius:10px;font-weight:650;cursor:pointer}
+button.action.primary{background:#6b512d;border-color:#9c7948;color:#fff0d0}
+.resultrow{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:14px;margin-top:7px}
+.resultrow strong{color:var(--text);font-variant-numeric:tabular-nums}
+.note{font-size:12px;color:var(--muted);margin-top:18px}
+.updatebar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#20202a;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:12px 0 16px}.updatebar span{font-size:12px;color:var(--muted)}.updatebar button{background:#39302a;border:1px solid #6b5739;color:#ffe0a2;border-radius:8px;padding:8px 11px;font-weight:650;cursor:pointer}
+.empty{color:var(--muted);padding:8px 0}
+@media(max-width:520px){.wrap{padding:18px 12px 36px}.tabs{gap:5px}.tab{font-size:13px;padding:10px 4px}.section{padding:13px}.field{grid-template-columns:minmax(0,1fr) 96px}.top{align-items:center}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div><h1>Калькулятор игровых очков</h1><p class="sub">Вводи количество ресурсов — очки считаются автоматически</p></div>
+    <span class="pill">Дни 2–5</span>
+  </header>
+  <div class="updatebar"><span id="appInfo">Настольная версия · проверка обновлений</span><button id="checkUpdates" type="button">Проверить обновления</button></div>
+  <nav class="tabs" aria-label="Выбор дня">
+    <button class="tab" data-day="2">День 2</button><button class="tab active" data-day="3">День 3</button><button class="tab" data-day="4">День 4</button><button class="tab" data-day="5">День 5</button>
+  </nav>
+  <div class="summary">
+    <small>Итого за выбранный день</small><div class="total" id="total">0 очков</div>
+    <div class="meta" id="taskcount">0 заданий с введёнными значениями</div>
+    <div class="resultrow"><span>Очки за набор введённых действий</span><strong id="subtotal">0</strong></div>
+  </div>
+  <main id="content"></main>
+  <div class="actions">
+    <button class="action primary" id="reset">Очистить значения дня</button>
+    <button class="action" id="resetAll">Очистить все дни</button>
+  </div>
+  <p class="note">Значения сохраняются в этом браузере на устройстве. Суммы рассчитаны по заданиям, которые ты прислал. День 1 пока не добавлен. Для повторяемых заданий вводи число выполнений, минут, сундуков или шагов по 10 силы — как указано в подписи.</p>
+</div>
+<script>
+const common=[{id:'diamond',label:'Получить 1 алмаз при покупке набора',rate:35,unit:'раз'}];
+const days={
+2:[
+{title:'Общие задания',items:common},
+{title:'Транспорт и миссии',items:[
+{id:'truck',label:'Отправить транспортный грузовик (UR)',rate:220000,unit:'раз'},
+{id:'special',label:'Завершить миссию спецоперации (UR)',rate:144000,unit:'раз'},
+{id:'survivor',label:'Нанять выжившего',rate:4000,unit:'раз'}]},
+{title:'Постройки',items:[
+{id:'buildmin',label:'Ускорение постройки',rate:138,unit:'минут'},
+{id:'buildpower',label:'Прирост силы постройки',rate:275,unit:'шагов по +10 силы'}]}
+],
+3:[
+{title:'Общие задания',items:common},
+{title:'Радар и исследования',items:[
+{id:'radar',label:'Выполнить задание Радара',rate:26250,unit:'раз'},
+{id:'researchmin',label:'Ускорение исследования',rate:138,unit:'минут'},
+{id:'researchpower',label:'Прирост мощи исследования',rate:275,unit:'шагов по +10 мощи'},
+{id:'data',label:'Использовать научные данные',rate:640,unit:'раз'}]},
+{title:'Сундуки компонентов истребителя',items:[
+{id:'chest1',label:'Компоненты истребителя — уровень 1',rate:2310,unit:'сундуков'},
+{id:'chest2',label:'Компоненты истребителя — уровень 2',rate:6930,unit:'сундуков'},
+{id:'chest3',label:'Компоненты истребителя — уровень 3',rate:21000,unit:'сундуков'},
+{id:'chest4',label:'Компоненты истребителя — уровень 4',rate:63000,unit:'сундуков'},
+{id:'chest5',label:'Компоненты истребителя — уровень 5',rate:189000,unit:'сундуков'},
+{id:'chest6',label:'Компоненты истребителя — уровень 6',rate:567000,unit:'сундуков'},
+{id:'chest7',label:'Компоненты истребителя — уровень 7',rate:1701000,unit:'сундуков'}]}
+],
+4:[
+{title:'Общие задания',items:common},
+{title:'Герои и опыт',items:[
+{id:'ultra',label:'Использовать ультраредкий фрагмент героя',rate:21000,unit:'фрагментов'},
+{id:'veryrare',label:'Использовать невероятно редкий фрагмент героя',rate:7200,unit:'фрагментов'},
+{id:'superrare',label:'Использовать суперредкий фрагмент героя',rate:2100,unit:'фрагментов'},
+{id:'hero',label:'Найти героя',rate:4000,unit:'раз'},
+{id:'skillbook',label:'Использовать книгу опыта навыков',rate:24,unit:'книг'},
+{id:'heroexp',label:'Израсходовать 650 опыта героя',rate:2,unit:'пакетов по 650 опыта'}]},
+{title:'Оружие',items:[{id:'weapon',label:'Использовать фрагмент эксклюзивного оружия',rate:21000,unit:'фрагментов'}]}
+],
+5:[
+{title:'Общие задания',items:common},
+{title:'Радар и ускорения',items:[
+{id:'radar',label:'Выполнить задание Радара',rate:26250,unit:'раз'},
+{id:'buildmin',label:'Ускорение постройки',rate:138,unit:'минут'},
+{id:'researchmin',label:'Ускорение исследования',rate:138,unit:'минут'},
+{id:'trainmin',label:'Ускорение тренировок',rate:138,unit:'минут'}]},
+{title:'Обучение солдат',items:[
+{id:'t1',label:'Обучить солдат T1',rate:75,unit:'солдат'},
+{id:'t2',label:'Обучить солдат T2',rate:100,unit:'солдат'},
+{id:'t3',label:'Обучить солдат T3',rate:125,unit:'солдат'},
+{id:'t4',label:'Обучить солдат T4',rate:150,unit:'солдат'},
+{id:'t5',label:'Обучить солдат T5',rate:175,unit:'солдат'},
+{id:'t6',label:'Обучить солдат T6',rate:200,unit:'солдат'},
+{id:'t7',label:'Обучить солдат T7',rate:225,unit:'солдат'},
+{id:'t8',label:'Обучить солдат T8',rate:250,unit:'солдат'},
+{id:'t9',label:'Обучить солдат T9',rate:275,unit:'солдат'},
+{id:'t10',label:'Обучить солдат T10',rate:300,unit:'солдат'}]}
+]};
+let selected=3;
+const storageKey='gamePointsCalculator_v1';
+let values={};
+try{values=JSON.parse(localStorage.getItem(storageKey)||'{}')||{}}catch(e){values={}}
+const fmt=n=>Math.round(n).toLocaleString('ru-RU');
+function save(){try{localStorage.setItem(storageKey,JSON.stringify(values))}catch(e){}}
+function render(){
+ document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',Number(b.dataset.day)===selected));
+ const root=document.getElementById('content');root.innerHTML='';
+ let total=0,filled=0;
+ days[selected].forEach(group=>{
+  const section=document.createElement('section');section.className='section';
+  const h=document.createElement('h2');h.textContent=group.title;section.appendChild(h);
+  group.items.forEach(item=>{
+   const val=Number(values[selected]?.[item.id]||0);const pts=val*item.rate;total+=pts;if(val>0)filled++;
+   const row=document.createElement('div');row.className='field';
+   const label=document.createElement('div');label.innerHTML=`<div class="name"></div><div class="rate"></div>`;
+   label.querySelector('.name').textContent=item.label;
+   label.querySelector('.rate').textContent=`${fmt(item.rate)} очков за ${item.unit}`;
+   const input=document.createElement('input');input.type='number';input.min='0';input.step='1';input.inputMode='decimal';input.placeholder='0';input.value=values[selected]?.[item.id]??'';
+   input.setAttribute('aria-label',item.label);
+   input.addEventListener('input',()=>{if(!values[selected])values[selected]={};values[selected][item.id]=input.value;save();updateTotals()});
+   row.append(label,input);section.appendChild(row);
+  });root.appendChild(section);
+ });
+ document.getElementById('total').textContent=fmt(total)+' очков';
+ document.getElementById('subtotal').textContent=fmt(total);
+ document.getElementById('taskcount').textContent=filled+' заданий с введёнными значениями';
+}
+function updateTotals(){let total=0,filled=0;days[selected].forEach(g=>g.items.forEach(i=>{let v=Number(values[selected]?.[i.id]||0);total+=v*i.rate;if(v>0)filled++}));document.getElementById('total').textContent=fmt(total)+' очков';document.getElementById('subtotal').textContent=fmt(total);document.getElementById('taskcount').textContent=filled+' заданий с введёнными значениями'}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{selected=Number(b.dataset.day);render()}));
+document.getElementById('reset').addEventListener('click',()=>{if(confirm('Очистить все значения для '+selected+'-го дня?')){values[selected]={};save();render()}});
+document.getElementById('resetAll').addEventListener('click',()=>{if(confirm('Очистить значения всех дней?')){values={};save();render()}});
+render();
+const updateButton=document.getElementById('checkUpdates');
+const appInfo=document.getElementById('appInfo');
+if (window.desktopApp) {
+  Promise.all([window.desktopApp.getVersion(),window.desktopApp.getUpdateStatus()]).then(([v,status])=>{appInfo.textContent='Версия '+v+' · '+status;});
+  window.desktopApp.onUpdateStatus(status=>{appInfo.textContent=status;});
+  updateButton.addEventListener('click',async()=>{updateButton.disabled=true;appInfo.textContent='Проверяем обновления…';try{appInfo.textContent=await window.desktopApp.checkForUpdates();}catch(e){appInfo.textContent='Не удалось проверить обновления';}finally{updateButton.disabled=false;}});
+} else {
+  appInfo.textContent='Демонстрация в браузере · автообновления доступны в установленной версии';
+  updateButton.addEventListener('click',()=>{appInfo.textContent='Установи настольную версию, чтобы получать обновления.';});
+}
+</script>
+</body></html>
