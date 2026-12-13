@@ -1,6 +1,6 @@
 {
   "name": "game-points-calculator",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Калькулятор игровых очков по дням",
   "main": "main.js",
   "author": "Game Points Calculator",
