@@ -38,11 +38,11 @@ button.action.primary{background:#6b512d;border-color:#9c7948;color:#fff0d0}
 <div class="wrap">
   <header class="top">
     <div><h1>Калькулятор игровых очков</h1><p class="sub">Вводи количество ресурсов — очки считаются автоматически</p></div>
-    <span class="pill">Дни 2–5</span>
+    <span class="pill">Дни 1–7</span>
   </header>
   <div class="updatebar"><span id="appInfo">Настольная версия · проверка обновлений</span><button id="checkUpdates" type="button">Проверить обновления</button></div>
   <nav class="tabs" aria-label="Выбор дня">
-    <button class="tab" data-day="2">День 2</button><button class="tab active" data-day="3">День 3</button><button class="tab" data-day="4">День 4</button><button class="tab" data-day="5">День 5</button>
+    <button class="tab" data-day="1">День 1</button><button class="tab" data-day="2">День 2</button><button class="tab active" data-day="3">День 3</button><button class="tab" data-day="4">День 4</button><button class="tab" data-day="5">День 5</button><button class="tab" data-day="6">День 6</button><button class="tab" data-day="7">День 7</button>
   </nav>
   <div class="summary">
     <small>Итого за выбранный день</small><div class="total" id="total">0 очков</div>
@@ -54,11 +54,24 @@ button.action.primary{background:#6b512d;border-color:#9c7948;color:#fff0d0}
     <button class="action primary" id="reset">Очистить значения дня</button>
     <button class="action" id="resetAll">Очистить все дни</button>
   </div>
-  <p class="note">Значения сохраняются в этом браузере на устройстве. Суммы рассчитаны по заданиям, которые ты прислал. День 1 пока не добавлен. Для повторяемых заданий вводи число выполнений, минут, сундуков или шагов по 10 силы — как указано в подписи.</p>
+  <p class="note">Значения сохраняются на этом устройстве. Дни 1–6 считаются по отдельным таблицам. День 7 объединяет все уникальные задания дней 1–6: одинаковые задания с одинаковой ставкой показаны один раз. Значения дня 7 вводятся отдельно от остальных дней.</p>
 </div>
 <script>
 const common=[{id:'diamond',label:'Получить 1 алмаз при покупке набора',rate:35,unit:'раз'}];
 const days={
+1:[
+{title:'Общие задания',items:common},
+{title:'Радар и предметы бойца',items:[
+{id:'radar',label:'Выполнить задание Радара 1 раз',rate:26250,unit:'раз'},
+{id:'fighter_piece',label:'Использовать 1 часть бойца',rate:5200,unit:'частей бойца'},
+{id:'heroexp',label:'Израсходовать 650 опыта героя',rate:2,unit:'пакетов по 650 опыта'},
+{id:'battle_chip',label:'Использовать 1 боевой чип бойца',rate:8,unit:'боевых чипов'}]},
+{title:'Выносливость и ресурсы',items:[
+{id:'stamina',label:'Потратить 1 выносливость',rate:310,unit:'единиц выносливости'},
+{id:'food',label:'Собрать 100 еды',rate:40,unit:'пакетов по 100 еды'},
+{id:'metal',label:'Собрать 100 металла',rate:40,unit:'пакетов по 100 металла'},
+{id:'oil',label:'Собрать 60 нефти',rate:40,unit:'пакетов по 60 нефти'}]}
+],
 2:[
 {title:'Общие задания',items:common},
 {title:'Транспорт и миссии',items:[
@@ -114,7 +127,45 @@ const days={
 {id:'t8',label:'Обучить солдат T8',rate:250,unit:'солдат'},
 {id:'t9',label:'Обучить солдат T9',rate:275,unit:'солдат'},
 {id:'t10',label:'Обучить солдат T10',rate:300,unit:'солдат'}]}
-]};
+],
+6:[
+{title:'Общие задания',items:common},
+{title:'Транспорт, миссии и ускорения',items:[
+{id:'truck',label:'Отправить транспортный грузовик (UR)',rate:220000,unit:'раз'},
+{id:'special',label:'Завершить миссию спецоперации (UR)',rate:144000,unit:'раз'},
+{id:'buildmin',label:'Ускорение постройки',rate:138,unit:'минут'},
+{id:'researchmin',label:'Ускорение исследования',rate:138,unit:'минут'},
+{id:'trainmin',label:'Ускорение тренировок',rate:138,unit:'минут'},
+{id:'healmin',label:'Ускорение лечения',rate:138,unit:'минут'}]},
+{title:'Уничтожение войск',items:[
+{id:'destroy_t1',label:'Уничтожить солдата T1',rate:8,unit:'солдат'},
+{id:'destroy_t2',label:'Уничтожить бойца T2',rate:10,unit:'бойцов'},
+{id:'destroy_t3',label:'Уничтожить бойца T3',rate:13,unit:'бойцов'},
+{id:'destroy_t4',label:'Уничтожить бойца T4',rate:15,unit:'бойцов'},
+{id:'destroy_t5',label:'Уничтожить солдата T5',rate:18,unit:'солдат'},
+{id:'destroy_t6',label:'Уничтожить солдата T6',rate:20,unit:'солдат'},
+{id:'destroy_t7',label:'Уничтожить солдата T7',rate:23,unit:'солдат'},
+{id:'destroy_t8',label:'Уничтожить солдата T8',rate:25,unit:'солдат'},
+{id:'destroy_t9',label:'Уничтожить солдата T9',rate:28,unit:'солдат'},
+{id:'destroy_t10',label:'Уничтожить солдата T10',rate:30,unit:'солдат'}]}
+]
+};
+const day7Items = new Map();
+for (const dayNumber of [1, 2, 3, 4, 5, 6]) {
+  for (const group of days[dayNumber]) {
+    for (const item of group.items) {
+      const key = item.id + ':' + item.rate;
+      const previous = day7Items.get(key);
+      if (!previous || item.label.length > previous.label.length) {
+        day7Items.set(key, { ...item });
+      }
+    }
+  }
+}
+days[7] = [{
+  title: 'Все задания дней 1–6',
+  items: Array.from(day7Items.values())
+}];
 let selected=3;
 const storageKey='gamePointsCalculator_v1';
 let values={};
